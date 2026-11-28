@@ -54,6 +54,10 @@ setup(
         'Programming Language :: Python :: 3.9',
         'Programming Language :: Python :: 3.10',
         'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
+        'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
+        'Programming Language :: Python :: 3.15',
     ],
     keywords=[
         'development',
@@ -68,10 +72,6 @@ setup(
         'crosspm.helpers',
         'crosspm.adapters',
         'crosspm.template',
-    ],
-    setup_requires=[
-        'wheel==0.34.2',
-        'pypandoc==1.5',
     ],
     tests_require=[
         "pytest>=5.2",

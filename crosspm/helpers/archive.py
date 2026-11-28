@@ -11,6 +11,12 @@ from crosspm.helpers.exceptions import CrosspmException, CROSSPM_ERRORCODE_NO_FI
 
 WINDOWS = True if sys.platform == 'win32' else False
 
+# Python 3.14+ extracts with the 'data' filter by default, which rejects absolute symlinks
+# and symlinks pointing outside the destination (common in binary packages).
+# The 'tar' filter keeps them working, but still refuses members outside the destination.
+# Older Pythons without extraction filters keep their previous behaviour.
+TAR_EXTRACT_KWARGS = {'filter': 'tar'} if hasattr(tarfile, 'tar_filter') else {}
+
 
 class Archive:
     @staticmethod
@@ -85,15 +91,15 @@ class Archive:
         if tarfile.is_tarfile(archive_name):
             with contextlib.closing(tarfile.TarFile.open(archive_name, 'r:*')) as tf:
                 if file_name:
-                    tf.extract(file_name, path=dst_dir_path)
+                    tf.extract(file_name, path=dst_dir_path, **TAR_EXTRACT_KWARGS)
                 else:
                     # Quick hack for unpack tgz on Windows with PATH like \\?\C:
                     # Internal issue: CM-39214
                     try:
-                        tf.extractall(path=dst_dir_path)
+                        tf.extractall(path=dst_dir_path, **TAR_EXTRACT_KWARGS)
                     except OSError:
                         dst_dir_path = dst_dir_path.replace("\\\\?\\", '')
-                        tf.extractall(path=dst_dir_path)
+                        tf.extractall(path=dst_dir_path, **TAR_EXTRACT_KWARGS)
 
         elif zipfile.is_zipfile(archive_name):
             with contextlib.closing(zipfile.ZipFile(archive_name, mode='r')) as zf:
