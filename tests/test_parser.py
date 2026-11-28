@@ -60,10 +60,10 @@ class TestParser(BaseParserTest):
           path-parser: 'https://repo.example.com/artifactory/libs-cpp-release.snapshot/(?P<package>.*?)/(?P<branch>.*?)/(?P<version>.*?)/(?P<compiler>.*?)/(?P<arch>.*?)/(?P<osname>.*?)/.*.tar.gz'
     """
 
-    @pytest.fixture(scope='class', autouse=True)
-    def init(self):
-        config = yaml.safe_load(self.config)
-        assert self.init_parser(config.get('parsers', {})) is True
+    @classmethod
+    def setup_class(cls):
+        config = yaml.safe_load(cls.config)
+        assert cls().init_parser(config.get('parsers', {})) is True
 
     def test__init(self):
         assert isinstance(self._parsers.get('artifactory', None), Parser)
